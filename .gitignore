@@ -1,0 +1,11 @@
+# Claude
+.claude
+CLAUDE.md
+
+# Context files
+docs/context/
+
+# Environment
+.env
+.env.local
+.env.*.local

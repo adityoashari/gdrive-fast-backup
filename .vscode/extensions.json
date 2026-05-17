@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    // Prettier - Code formatter (React/JS/TS)
+    "esbenp.prettier-vscode",
+ 
+    // Tailwind CSS IntelliSense
+    "bradlc.vscode-tailwindcss",
+ 
+    // Go (by Go Team at Google)
+    "golang.go"
+  ]
+}
