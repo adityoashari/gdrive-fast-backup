@@ -9,3 +9,6 @@ docs/context/
 .env
 .env.local
 .env.*.local
+
+# Compiled
+gdfb

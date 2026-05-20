@@ -1,34 +1,20 @@
-/*
-Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-
-*/
 package cmd
 
 import (
 	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 )
 
-
-
-// rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
-	Use:   "gdrive-fast-backup",
-	Short: "A brief description of your application",
-	Long: `A longer description that spans multiple lines and likely contains
-examples and usage of using your application. For example:
-
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
-	// Uncomment the following line if your bare application
-	// has an action associated with it:
-	// Run: func(cmd *cobra.Command, args []string) { },
+	Use:   "gdfb",
+	Short: "Fast Google Drive backup to a local destination",
+	Long: `gdfb downloads your Google Drive files and folders to a local destination
+with parallel workers, resume capability, and graceful quota management.`,
 }
 
-// Execute adds all child commands to the root command and sets flags appropriately.
-// This is called by main.main(). It only needs to happen once to the rootCmd.
+// Execute runs the root command.
 func Execute() {
 	err := rootCmd.Execute()
 	if err != nil {
@@ -36,16 +22,20 @@ func Execute() {
 	}
 }
 
-func init() {
-	// Here you will define your flags and configuration settings.
-	// Cobra supports persistent flags, which, if defined here,
-	// will be global for your application.
-
-	// rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.gdrive-fast-backup.yaml)")
-
-	// Cobra also supports local flags, which will only run
-	// when this action is called directly.
-	rootCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+// tokenPath returns the default path for the OAuth token + profile file.
+func tokenPath() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ".gdfb-token.json"
+	}
+	return filepath.Join(home, ".config", "gdfb", "token.json")
 }
 
-
+// credentialsFilePath returns the path where a user-provided credentials.json is expected.
+// func credentialsFilePath() string {
+// 	home, err := os.UserHomeDir()
+// 	if err != nil {
+// 		return ".gdfb-credentials.json"
+// 	}
+// 	return filepath.Join(home, ".config", "gdfb", "credentials.json")
+// }
