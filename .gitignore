@@ -12,3 +12,7 @@ docs/context/
 
 # Compiled
 gdfb
+coverage.out
+
+# exported ndjson
+*.ndjson
