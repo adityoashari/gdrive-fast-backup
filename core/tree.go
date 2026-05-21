@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 )
 
 // TreeNode represents a FileNode within the folder tree with resolved children.
@@ -120,6 +122,50 @@ func WriteNDJSON(w io.Writer, node *TreeNode, depth int, parentID string, pretty
 		}
 	}
 	return nil
+}
+
+// PrintFolderComparison writes a unified folder-only tree to w, annotating each
+// folder with ✓ if it exists under dest or ✗  missing if it does not.
+func PrintFolderComparison(w io.Writer, node *TreeNode, dest string) {
+	fmt.Fprintf(w, "Folder comparison: %s  →  %s\n\n", node.Name, dest)
+	fmt.Fprintf(w, "%s/\n", node.Name)
+	folders := onlyFolders(node.Children)
+	for i, child := range folders {
+		printComparisonNode(w, child, dest, "", i == len(folders)-1)
+	}
+}
+
+func printComparisonNode(w io.Writer, node *TreeNode, destParent, prefix string, isLast bool) {
+	connector := "├── "
+	childPrefix := prefix + "│   "
+	if isLast {
+		connector = "└── "
+		childPrefix = prefix + "    "
+	}
+
+	localPath := filepath.Join(destParent, node.Name)
+	status := "✓"
+	if _, err := os.Stat(localPath); err != nil {
+		status = "✗  missing"
+	}
+
+	treeLine := fmt.Sprintf("%s%s%s/", prefix, connector, node.Name)
+	fmt.Fprintf(w, "%-50s %s\n", treeLine, status)
+
+	children := onlyFolders(node.Children)
+	for i, child := range children {
+		printComparisonNode(w, child, localPath, childPrefix, i == len(children)-1)
+	}
+}
+
+func onlyFolders(nodes []*TreeNode) []*TreeNode {
+	var out []*TreeNode
+	for _, n := range nodes {
+		if n.IsFolder {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 func nodeType(n *TreeNode) string {

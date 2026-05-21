@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -442,6 +444,57 @@ func TestMIMEPassthrough(t *testing.T) {
 				"MIME type must pass through unchanged")
 		})
 	}
+}
+
+// ---- PrintFolderComparison ----
+
+func TestPrintFolderComparison_Header(t *testing.T) {
+	dest := t.TempDir()
+	tree := buildTestTree()
+	var buf bytes.Buffer
+	core.PrintFolderComparison(&buf, tree, dest)
+	assert.Contains(t, buf.String(), "Folder comparison: my-drive  →  "+dest)
+}
+
+func TestPrintFolderComparison_ExistingFolderMarkedPresent(t *testing.T) {
+	dest := t.TempDir()
+	require.NoError(t, os.Mkdir(filepath.Join(dest, "Documents"), 0755))
+	tree := buildTestTree()
+	var buf bytes.Buffer
+	core.PrintFolderComparison(&buf, tree, dest)
+	assert.Contains(t, buf.String(), "✓")
+}
+
+func TestPrintFolderComparison_MissingFolderMarkedAbsent(t *testing.T) {
+	dest := t.TempDir()
+	// Documents is not created — should show as missing
+	tree := buildTestTree()
+	var buf bytes.Buffer
+	core.PrintFolderComparison(&buf, tree, dest)
+	assert.Contains(t, buf.String(), "✗  missing")
+}
+
+func TestPrintFolderComparison_FilesExcluded(t *testing.T) {
+	dest := t.TempDir()
+	tree := buildTestTree()
+	var buf bytes.Buffer
+	core.PrintFolderComparison(&buf, tree, dest)
+	// Files like video.mp4 or report.pdf must not appear
+	assert.NotContains(t, buf.String(), "video.mp4")
+	assert.NotContains(t, buf.String(), "report.pdf")
+	assert.NotContains(t, buf.String(), "notes.txt")
+}
+
+func TestPrintFolderComparison_EmptyTree(t *testing.T) {
+	dest := t.TempDir()
+	tree := &core.TreeNode{
+		FileNode: core.FileNode{ID: "root", Name: "my-drive", IsFolder: true},
+	}
+	var buf bytes.Buffer
+	core.PrintFolderComparison(&buf, tree, dest)
+	// Only header and root name should appear; no status markers
+	assert.NotContains(t, buf.String(), "✓")
+	assert.NotContains(t, buf.String(), "✗")
 }
 
 // nonEmptyLines splits s into lines and discards empty ones.
