@@ -28,7 +28,7 @@ func cloneChildren(node *TreeNode, currentPath string, report *CloneReport) erro
 		if !child.IsFolder {
 			continue
 		}
-		childPath := filepath.Join(currentPath, child.Name)
+		childPath := filepath.Join(currentPath, SanitizeName(child.Name))
 		if _, err := os.Stat(childPath); err == nil {
 			report.Skipped++
 		} else {

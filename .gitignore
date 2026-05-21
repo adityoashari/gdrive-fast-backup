@@ -16,3 +16,6 @@ coverage.out
 
 # exported ndjson
 *.ndjson
+
+# destination folder
+dest-folder-test/
