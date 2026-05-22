@@ -175,6 +175,20 @@ func runDownload(cmd *cobra.Command, _ []string) error {
 			fiLine, _ := stdin.ReadString('\n')
 			folderIDs = splitCSV(strings.TrimSpace(fLine))
 			fileIDs = splitCSV(strings.TrimSpace(fiLine))
+
+			if len(folderIDs) == 0 && len(fileIDs) == 0 {
+				fmt.Fprint(out, "No IDs entered. Cancel download or download all files? [cancel/all] ")
+				confirm, scanErr := stdin.ReadString('\n')
+				if scanErr != nil {
+					return fmt.Errorf("read input: %w", scanErr)
+				}
+				confirm = strings.ToLower(strings.TrimSpace(confirm))
+				if confirm != "all" {
+					fmt.Fprintln(out, "Download cancelled.")
+					return nil
+				}
+			}
+
 			manifest = core.FilterByIDs(manifest, fileIDs, folderIDs)
 			fmt.Fprintf(out, "Downloading %d file(s).\n\n", len(manifest))
 		}
